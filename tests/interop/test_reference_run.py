@@ -11,8 +11,11 @@ import time
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from my_project.boundary import REPO, sha256_file
 from my_project.reference_run import main as reference_run_main
+from my_project.reference_run import run_reference
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -167,3 +170,28 @@ def test_emit_reference_run_script_is_executable_and_writes_run_json(tmp_path: P
     envelope = json.loads((out_dir / "run.json").read_text(encoding="utf-8"))
     assert envelope["schema_version"] == "run-contract/v1"
     assert envelope["repo"] == REPO
+
+
+@pytest.mark.parametrize(
+    ("raw_payload", "expected_message"),
+    [
+        (["World", "Alice"], "must be a JSON object"),
+        ({}, "must be a list of strings"),
+        ({"names": "World"}, "must be a list of strings"),
+        ({"names": ["World", 123]}, "must be a list of strings"),
+    ],
+    ids=["non-object", "missing-names", "non-list-names", "non-string-member"],
+)
+def test_reference_run_rejects_invalid_input(
+    tmp_path: Path,
+    raw_payload: object,
+    expected_message: str,
+) -> None:
+    bad_input = tmp_path / "bad_input.json"
+    bad_input.write_text(json.dumps(raw_payload), encoding="utf-8")
+    out_dir = tmp_path / "out"
+
+    with pytest.raises(ValueError, match=expected_message):
+        run_reference(out_dir, input_path=bad_input)
+
+    assert not out_dir.exists()
