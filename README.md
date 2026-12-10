@@ -42,12 +42,28 @@ Template/
 │   ├── scripts/                   # Agent automation scripts (dual checkout from Workflows)
 │   └── workflows/                 # GitHub Actions workflows
 ├── docs/                          # Documentation
+├── interop/                       # Producer declaration and reference run input
+├── scripts/
+│   └── emit_reference_run.sh      # Reference-run entry point for CI conformance
 ├── src/
 │   └── my_project/                # Main package
 ├── tests/                         # Test suite
+│   └── interop/                   # Interoperability reference-run tests
 ├── Issues.txt                     # Agent issue queue
 ├── pyproject.toml                 # Project configuration
 └── README.md
+```
+
+## Interoperability
+
+Run the deterministic reference run and grade it with the report-only interoperability self-check:
+
+```bash
+# Write run.json, manifest.json, and greetings.json to <dir>
+python -m my_project.reference_run <dir>
+
+# Grade the producer reference run (Level 1)
+python scripts/interop_self_check.py --producer interop/producer.json
 ```
 
 ## Workflows
