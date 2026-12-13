@@ -70,6 +70,4 @@ ruff==0.17.6
 six==1.17.0
     # via rfc3339-validator
 typing-extensions==4.15.0
-    # via
-    #   mypy
-    #   referencing
+    # via mypy
